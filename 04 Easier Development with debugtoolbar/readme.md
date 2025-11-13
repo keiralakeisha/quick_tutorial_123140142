@@ -1,0 +1,13 @@
+📄 04: Pengembangan Lebih Mudah dengan pyramid_debugtoolbar
+Langkah ini memperkenalkan pyramid_debugtoolbar, add-on penting untuk debugging dan introspeksi selama fase pengembangan. Tujuannya adalah untuk mengilustrasikan konsep Pyramid Add-ons dan cara mengaktifkannya dalam proyek.
+
+Pertama, dependensi pyramid_debugtoolbar ditambahkan ke dalam setup.py sebagai Setuptools Extra dengan nama dev. Extras ini didefinisikan dalam dictionary extras_require, terpisah dari dependensi inti (requires), karena toolbar hanya diperlukan untuk pengembangan, bukan saat aplikasi disebarkan (di production). Instalasi dilakukan menggunakan spesifier [dev], yaitu $VENV/bin/pip install -e ".[dev]".
+
+Untuk mengaktifkan add-on ini, konfigurasi impor deklaratif digunakan dalam berkas .ini. Baris pyramid.includes = pyramid_debugtoolbar ditambahkan pada section [app:main] di development.ini. Pyramid akan memproses direktif pyramid.includes ini, secara implisit memanggil fungsi konfigurasi add-on tersebut, sama efektifnya dengan memanggil config.include secara imperatif dalam kode Python.
+
+Setelah aplikasi dijalankan dengan pserve development.ini --reload, sebuah toolbar akan muncul di sisi kanan browser Anda. Toolbar ini menyediakan akses introspektif ke informasi debugging seperti setting, request, dan traceback yang rapi jika terjadi error. Fitur traceback yang interaktif memungkinkan pengembang untuk memeriksa variabel pada setiap frame stack tanpa mengubah kode. Keuntungan dari metode konfigurasi .ini adalah kemudahan untuk menonaktifkan toolbar (misalnya, dengan menghapus baris pyramid_debugtoolbar) tanpa memodifikasi kode inti aplikasi.
+
+Diskusi Tambahan
+Mengapa pyramid_debugtoolbar diletakkan di extras_require (Dev)? Add-on ini hanya diperlukan selama pengembangan (dev), karena tujuannya adalah debugging dan introspeksi. Menempatkannya di requires akan memaksa instalasi pada lingkungan production yang tidak memerlukan debugging dan dapat menimbulkan potensi risiko keamanan atau overhead yang tidak perlu.
+
+Menguji Bug dan Introspeksi: Ketika bug sengaja diperkenalkan (xResponse alih-alih Response), toolbar akan menampilkan traceback yang lengkap dan menarik. Mengklik ikon "screen" (konsol) pada frame terbawah memungkinkan pengguna untuk mengevaluasi ekspresi Python dalam konteks frame tersebut, misalnya mengetik request akan menampilkan objek request Pyramid, dan mengetik Response akan menunjukkan bahwa objek tersebut memang tersedia dalam scope fungsi view sebelum kesalahan terjadi. Ini adalah alat yang sangat kuat untuk analisis runtime.
